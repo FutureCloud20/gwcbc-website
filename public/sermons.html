@@ -63,17 +63,20 @@
 
 <script>
 (function () {
-  // Update this each week with the scheduled stream's video ID (the part
-  // after /live/ or ?v= in its share link). Leave as '' when nothing is
-  // scheduled, and the player below falls back to the latest uploaded sermon.
-  var LIVE_VIDEO_ID = 'YlO1Mogworw';
-
-  if (LIVE_VIDEO_ID) {
-    document.getElementById('worship-player').src = 'https://www.youtube.com/embed/' + LIVE_VIDEO_ID;
-  } else {
-    document.getElementById('worship-heading').textContent = 'Watch our latest message';
-    document.getElementById('worship-copy').textContent = "We're not live right now, but you can watch our most recent service below.";
-  }
+  fetch('data/sermon.json')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var liveVideoId = data && data.liveVideoId;
+      if (liveVideoId) {
+        document.getElementById('worship-player').src = 'https://www.youtube.com/embed/' + liveVideoId;
+      } else {
+        document.getElementById('worship-heading').textContent = 'Watch our latest message';
+        document.getElementById('worship-copy').textContent = "We're not live right now, but you can watch our most recent service below.";
+      }
+    })
+    .catch(function () {
+      // data/sermon.json missing or unreadable — leave the default uploads-playlist embed in place.
+    });
 })();
 </script>
 

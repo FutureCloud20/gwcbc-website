@@ -60,8 +60,9 @@
       <div class="section-head">
         <span class="eyebrow">Mark Your Calendar</span>
         <h2>Special Events</h2>
-        <p class="wide">Anniversaries, revivals, guest speakers, or Sundays we're worshipping at another church will be listed here when scheduled.</p>
+        <p class="wide" id="special-events-empty">Anniversaries, revivals, guest speakers, or Sundays we're worshipping at another church will be listed here when scheduled.</p>
       </div>
+      <ul class="plain-list" id="special-events-list"></ul>
     </div>
   </section>
 
@@ -96,5 +97,38 @@
 </footer>
 
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>
+(function () {
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  fetch('data/events.json')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var events = (data && data.specialEvents) || [];
+      if (!events.length) return;
+
+      var list = document.getElementById('special-events-list');
+      document.getElementById('special-events-empty').style.display = 'none';
+
+      events.forEach(function (ev) {
+        var description = escapeHtml(ev.description || '');
+        if (ev.linkText && ev.linkUrl) {
+          var linkHtml = '<a href="' + escapeHtml(ev.linkUrl) + '" target="_blank" rel="noopener">' + escapeHtml(ev.linkText) + '</a>';
+          description = description.split(escapeHtml(ev.linkText)).join(linkHtml);
+        }
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="bullet">&rarr;</span><span><strong>' + escapeHtml(ev.headline || '') + '</strong> — ' + description + '</span>';
+        list.appendChild(li);
+      });
+    })
+    .catch(function () {
+      // data/events.json missing or unreadable — leave the default "nothing scheduled" message in place.
+    });
+})();
+</script>
 </body>
 </html>

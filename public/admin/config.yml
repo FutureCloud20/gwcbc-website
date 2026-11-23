@@ -1,0 +1,56 @@
+backend:
+  name: github
+  repo: FutureCloud20/gwcbc-website
+  branch: main
+  base_url: https://gwcbc.org
+  auth_endpoint: api/auth
+
+publish_mode: simple
+media_folder: "public/assets/uploads"
+public_folder: "/assets/uploads"
+
+collections:
+  - name: "sermon"
+    label: "Sermon Live Stream"
+    files:
+      - file: "public/data/sermon.json"
+        label: "This Week's Live Video"
+        name: "sermon"
+        fields:
+          - label: "YouTube Video ID"
+            name: "liveVideoId"
+            widget: "string"
+            required: false
+            hint: "The part after /live/ or ?v= in the stream's share link (e.g. the XXXXXXXXXXX in youtube.com/live/XXXXXXXXXXX). Leave blank when nothing is scheduled — the page will show the latest uploaded sermon instead."
+
+  - name: "events"
+    label: "Special Events"
+    files:
+      - file: "public/data/events.json"
+        label: "Special Events List"
+        name: "events"
+        fields:
+          - label: "Special Events"
+            name: "specialEvents"
+            widget: "list"
+            label_singular: "Special Event"
+            summary: "{{headline}}"
+            fields:
+              - label: "Headline"
+                name: "headline"
+                widget: "string"
+                hint: "e.g. No service at God's Way on Sunday, November 15"
+              - label: "Details"
+                name: "description"
+                widget: "text"
+                hint: "e.g. We'll be joining Black's Memorial Missionary Baptist Church, 7216 Bennett Ave, Austin, TX 78752, 11:00 AM."
+              - label: "Link text (optional)"
+                name: "linkText"
+                widget: "string"
+                required: false
+                hint: "If part of the details above should be a clickable link (like a church or location name), put that exact text here."
+              - label: "Link URL (optional)"
+                name: "linkUrl"
+                widget: "string"
+                required: false
+                hint: "Where that link should go, e.g. a Google Maps link."
